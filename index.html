@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Puzzle Wake — The alarm that won't stop until your brain starts</title>
+<meta name="description" content="Puzzle Wake is the alarm app for heavy sleepers. Solve a mini-game mission — basketball, math, chess, karaoke and more — to turn the alarm off. No snooze abuse. No going back to sleep." />
+<meta name="keywords" content="Puzzle Wake, alarm, wake up, puzzle alarm, heavy sleeper, alarm clock, math alarm, karaoke alarm, morning" />
+<meta name="theme-color" content="#0F0B1E" />
+<meta name="author" content="Oytun Akdeniz" />
+<link rel="canonical" href="./" />
+
+<!-- Open Graph / social. Note: after deploy, swap og:image/og:url to the ABSOLUTE https URL of your Pages site for correct link previews. -->
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Puzzle Wake" />
+<meta property="og:title" content="Wake up. For real this time." />
+<meta property="og:description" content="The alarm that won't stop until your brain starts. Solve a mini-game to wake up." />
+<meta property="og:image" content="assets/og-image.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Puzzle Wake — Wake up. For real this time." />
+<meta name="twitter:description" content="The alarm that won't stop until your brain starts." />
+<meta name="twitter:image" content="assets/og-image.png" />
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23FF6B9D'/%3E%3Cstop offset='0.5' stop-color='%23A855F7'/%3E%3Cstop offset='1' stop-color='%236366F1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Cpath d='M16 7a7 7 0 0 0-7 7c0 3 1 4 1 6h12c0-2 1-3 1-6a7 7 0 0 0-7-7z' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M13 23h6' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg1:#0F0B1E; --bg2:#1A1330;
+    --pink:#FF6B9D; --purple:#A855F7; --indigo:#6366F1;
+    --text:#F4F1FA; --muted:rgba(244,241,250,.64);
+    --glass:rgba(255,255,255,.055); --glass-2:rgba(255,255,255,.08);
+    --border:rgba(255,255,255,.12); --border-strong:rgba(255,255,255,.2);
+    --grad:linear-gradient(120deg,var(--pink),var(--purple) 52%,var(--indigo));
+    --radius:22px; --maxw:1140px;
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,"Apple Color Emoji","Segoe UI Emoji",sans-serif;
+  }
+  html{scroll-behavior:smooth}
+  body{
+    font-family:var(--font);
+    color:var(--text);
+    background:var(--bg1);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  /* Background: layered gradient + soft brand glows */
+  .bg-wrap{position:fixed;inset:0;z-index:-1;background:linear-gradient(160deg,var(--bg1),var(--bg2));overflow:hidden}
+  .orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:.5}
+  .orb.a{width:520px;height:520px;background:radial-gradient(circle,rgba(255,107,157,.55),transparent 70%);top:-160px;left:-120px}
+  .orb.b{width:600px;height:600px;background:radial-gradient(circle,rgba(99,102,241,.45),transparent 70%);top:20%;right:-200px}
+  .orb.c{width:480px;height:480px;background:radial-gradient(circle,rgba(168,85,247,.4),transparent 70%);bottom:-160px;left:30%}
+
+  a{color:inherit;text-decoration:none}
+  .container{width:100%;max-width:var(--maxw);margin:0 auto;padding:0 22px}
+  .grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+  /* Glass primitive */
+  .glass{
+    background:var(--glass);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    -webkit-backdrop-filter:blur(14px);
+    backdrop-filter:blur(14px);
+    box-shadow:0 12px 40px rgba(0,0,0,.28);
+  }
+
+  /* Buttons */
+  .btn{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:16px;
+    padding:14px 24px;border-radius:16px;cursor:pointer;border:1px solid transparent;
+    transition:transform .18s ease, box-shadow .18s ease, background .18s ease}
+  .btn-primary{background:var(--grad);color:#fff;box-shadow:0 10px 30px rgba(168,85,247,.4)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 16px 40px rgba(168,85,247,.55)}
+  .btn-ghost{background:var(--glass-2);border-color:var(--border);color:var(--text)}
+  .btn-ghost:hover{transform:translateY(-2px);border-color:var(--border-strong)}
+
+  /* Nav */
+  header.nav{position:sticky;top:0;z-index:50;
+    -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+    background:rgba(15,11,30,.55);border-bottom:1px solid rgba(255,255,255,.06)}
+  .nav-inner{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:18px;letter-spacing:-.2px}
+  .brand .logo{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+    background:var(--grad);box-shadow:0 6px 18px rgba(168,85,247,.45)}
+  .nav-cta{font-size:14px;padding:9px 18px}
+  @media (max-width:520px){.nav-cta{display:none}}
+
+  /* Hero */
+  .hero{padding:70px 0 40px}
+  .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;
+    color:var(--muted);padding:7px 14px;border-radius:999px;border:1px solid var(--border);
+    background:var(--glass);margin-bottom:22px}
+  .eyebrow .dot{width:8px;height:8px;border-radius:50%;background:var(--pink);box-shadow:0 0 12px var(--pink)}
+  h1{font-size:clamp(38px,6vw,62px);line-height:1.03;letter-spacing:-1.5px;font-weight:900;margin-bottom:18px}
+  .lede{font-size:clamp(17px,2.4vw,20px);color:var(--muted);max-width:30ch;margin-bottom:30px}
+  .store-badges{display:flex;flex-wrap:wrap;gap:14px}
+  .store-badge{display:inline-flex;align-items:center;gap:12px;padding:11px 18px;border-radius:15px;
+    background:#000;border:1px solid rgba(255,255,255,.18);transition:transform .18s ease,border-color .18s ease}
+  .store-badge:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.4)}
+  .store-badge svg{width:26px;height:26px;flex:none}
+  .store-badge .l{display:flex;flex-direction:column;line-height:1.15}
+  .store-badge .l small{font-size:10px;color:rgba(255,255,255,.7);letter-spacing:.4px;text-transform:uppercase}
+  .store-badge .l span{font-size:17px;font-weight:700}
+
+  /* Phone mockup */
+  .phone-wrap{display:flex;justify-content:center;position:relative}
+  .phone{position:relative;width:290px;height:590px;border-radius:44px;padding:12px;
+    background:linear-gradient(160deg,#2a2140,#17112a);
+    border:1px solid rgba(255,255,255,.14);
+    box-shadow:0 40px 90px rgba(0,0,0,.55),0 0 0 6px rgba(255,255,255,.02);}
+  .phone::before{content:"";position:absolute;top:20px;left:50%;transform:translateX(-50%);
+    width:120px;height:26px;background:#0b0817;border-radius:0 0 16px 16px;z-index:3}
+  .phone-screen{position:relative;width:100%;height:100%;border-radius:33px;overflow:hidden;
+    background:linear-gradient(165deg,#1c1533,#241a3a);display:grid;place-items:center}
+  .phone-screen img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .screen-fallback{text-align:center;padding:24px;z-index:1}
+  .screen-fallback .fk{width:78px;height:78px;border-radius:22px;margin:0 auto 18px;display:grid;place-items:center;
+    background:var(--grad);box-shadow:0 14px 34px rgba(168,85,247,.5)}
+  .screen-fallback .ft{font-weight:800;font-size:20px;letter-spacing:-.3px}
+  .screen-fallback .fs{color:var(--muted);font-size:13px;margin-top:6px}
+  .phone-glow{position:absolute;inset:-40px;z-index:-1;background:radial-gradient(circle,rgba(168,85,247,.4),transparent 65%);filter:blur(30px)}
+
+  /* Section shells */
+  section.block{padding:64px 0}
+  .sec-head{text-align:center;max-width:640px;margin:0 auto 44px}
+  .sec-head h2{font-size:clamp(28px,4.4vw,42px);letter-spacing:-1px;font-weight:900;margin-bottom:12px}
+  .sec-head p{color:var(--muted);font-size:17px}
+
+  /* Feature grid */
+  .games{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .game{padding:26px;transition:transform .22s ease,border-color .22s ease}
+  .game:hover{transform:translateY(-6px);border-color:var(--border-strong)}
+  .game .ico{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;margin-bottom:16px;
+    background:var(--glass-2);border:1px solid var(--border)}
+  .game .ico svg{width:26px;height:26px;stroke:url(#ig);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .game h3{font-size:19px;font-weight:800;margin-bottom:6px}
+  .game p{color:var(--muted);font-size:14.5px}
+  .game.feature{grid-column:span 1;position:relative;overflow:hidden;
+    background:linear-gradient(135deg,rgba(255,107,157,.16),rgba(168,85,247,.14));border-color:rgba(255,107,157,.35)}
+  .game.feature .tag{position:absolute;top:16px;right:16px;font-size:11px;font-weight:800;letter-spacing:.5px;
+    text-transform:uppercase;padding:5px 10px;border-radius:999px;background:var(--grad);color:#fff}
+
+  /* Heavy sleepers */
+  .three{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .pill{padding:28px 24px;text-align:left}
+  .pill .n{font-size:14px;font-weight:800;color:var(--pink);margin-bottom:14px;letter-spacing:1px}
+  .pill h3{font-size:20px;font-weight:800;margin-bottom:8px}
+  .pill p{color:var(--muted);font-size:15px}
+
+  /* Split: languages + premium */
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .panel{padding:38px 34px}
+  .panel h3{font-size:clamp(22px,3vw,28px);font-weight:900;letter-spacing:-.5px;margin-bottom:12px}
+  .panel p{color:var(--muted);font-size:16px;margin-bottom:18px}
+  .lang-chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{font-size:13px;font-weight:600;padding:7px 12px;border-radius:999px;background:var(--glass-2);border:1px solid var(--border)}
+  .premium-badge{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:13px;letter-spacing:1px;
+    text-transform:uppercase;padding:7px 14px;border-radius:999px;background:var(--grad);color:#fff;margin-bottom:18px}
+
+  /* Footer */
+  footer{padding:48px 0 60px;border-top:1px solid rgba(255,255,255,.07);margin-top:24px}
+  .foot-inner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+  .foot-links{display:flex;flex-wrap:wrap;gap:22px;align-items:center;color:var(--muted);font-size:14.5px}
+  .foot-links a{transition:color .16s ease}
+  .foot-links a:hover{color:var(--text)}
+  .foot-brand{display:flex;align-items:center;gap:10px;font-weight:800}
+  .foot-brand .logo{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--grad)}
+
+  /* Reveal animation */
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+  .reveal.is-visible{opacity:1;transform:none}
+
+  /* Responsive */
+  @media (max-width:900px){
+    .hero-grid{grid-template-columns:1fr;gap:40px}
+    .hero{padding:48px 0 20px}
+    .lede{max-width:none}
+    .phone-wrap{order:-1}
+    .games{grid-template-columns:repeat(2,1fr)}
+    .three{grid-template-columns:1fr}
+    .split{grid-template-columns:1fr}
+  }
+  @media (max-width:560px){
+    .games{grid-template-columns:1fr}
+    .store-badge{flex:1 1 auto;justify-content:center}
+    section.block{padding:48px 0}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .reveal{opacity:1;transform:none;transition:none}
+    html{scroll-behavior:auto}
+    *{transition:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="bg-wrap" aria-hidden="true">
+  <span class="orb a"></span><span class="orb b"></span><span class="orb c"></span>
+</div>
+
+<!-- Shared gradient defs for icon strokes -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="ig" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF6B9D"/><stop offset="0.55" stop-color="#A855F7"/><stop offset="1" stop-color="#6366F1"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<header class="nav">
+  <div class="container nav-inner">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5a6 6 0 0 0-6 6c0 2.5 1 3.4 1 5h10c0-1.6 1-2.5 1-5a6 6 0 0 0-6-6z"/><path d="M9.5 19h5"/></svg>
+      </span>
+      Puzzle Wake
+    </div>
+    <a href="#get" class="btn btn-primary nav-cta">Get the app</a>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy reveal">
+        <span class="eyebrow"><span class="dot"></span> Alarm clock for heavy sleepers</span>
+        <h1>Wake up. <br><span class="grad-text">For real this time.</span></h1>
+        <p class="lede">The alarm that won't stop until your brain starts.</p>
+        <div class="store-badges" id="get">
+          <a class="store-badge" href="#" aria-label="Download on the App Store (link coming soon)">
+            <svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M17.05 12.53c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.71-3.19-1.73-1.36-.14-2.65.8-3.34.8-.69 0-1.75-.78-2.88-.76-1.48.02-2.85.86-3.61 2.19-1.54 2.67-.39 6.62 1.11 8.79.73 1.06 1.6 2.25 2.74 2.21 1.1-.04 1.52-.71 2.85-.71 1.33 0 1.71.71 2.88.69 1.19-.02 1.94-1.08 2.67-2.15.84-1.23 1.19-2.42 1.21-2.48-.03-.01-2.32-.89-2.34-3.53z"/><path d="M14.88 6.35c.61-.74 1.02-1.77.91-2.8-.88.04-1.94.59-2.57 1.33-.56.65-1.06 1.7-.93 2.7.98.08 1.98-.5 2.59-1.23z"/></svg>
+            <span class="l"><small>Download on the</small><span>App Store</span></span>
+          </a>
+          <a class="store-badge" href="#" aria-label="Get it on Google Play (link coming soon)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3.5v17l9.5-8.5L4 3.5z" fill="#FF6B9D"/><path d="M4 3.5l9.5 8.5 2.7-2.4L4 3.5z" fill="#A855F7"/><path d="M4 20.5l9.5-8.5 2.7 2.4L4 20.5z" fill="#6366F1"/><path d="M13.5 12l6-3.4c1.3-.8 1.3-1.6 0-2.4L13.5 12l6 3.4c1.3-.8 1.3-1.6 0-2.4L13.5 12z" fill="#F4C04A"/></svg>
+            <span class="l"><small>Get it on</small><span>Google Play</span></span>
+          </a>
+        </div>
+      </div>
+
+      <div class="phone-wrap reveal">
+        <div class="phone">
+          <span class="phone-glow" aria-hidden="true"></span>
+          <div class="phone-screen">
+            <img src="assets/screenshot1.png" alt="Puzzle Wake app screenshot" loading="lazy" onerror="this.style.display='none'" />
+            <div class="screen-fallback" aria-hidden="true">
+              <div class="fk">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5a6 6 0 0 0-6 6c0 2.5 1 3.4 1 5h10c0-1.6 1-2.5 1-5a6 6 0 0 0-6-6z"/><path d="M9.5 19h5"/><path d="M4 5l2-2M20 5l-2-2"/></svg>
+              </div>
+              <div class="ft">Puzzle Wake</div>
+              <div class="fs">Your screenshot goes here</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAMES -->
+  <section class="block" id="games">
+    <div class="container">
+      <div class="sec-head reveal">
+        <h2>Six ways to <span class="grad-text">shake off sleep</span></h2>
+        <p>When the alarm rings there's only one way to silence it: complete your mission. Pick your poison.</p>
+      </div>
+      <div class="games">
+        <article class="glass game reveal">
+          <span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6c3 3 3 9.8 0 12.8M18.4 5.6c-3 3-3 9.8 0 12.8"/></svg></span>
+          <h3>Basketball</h3><p>Line up your shot and score. Sleepy hands miss.</p>
+        </article>
+        <article class="glass game reveal">
+          <span class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M7.5 7h9M8 12h1.5M11 12h1.5M14.5 12v3M8 16h1.5M11 16h1.5"/></svg></span>
+          <h3>Math</h3><p>Solve equations on a sleek glass numpad. Pick your difficulty.</p>
+        </article>
+        <article class="glass game reveal">
+          <span class="ico"><svg viewBox="0 0 24 24"><path d="M9 4a2 2 0 1 1 3.6 1.2C14 6 15 7.4 15 9.5c0 1.4-.7 2.2-1 3.5h-4c-.3-1.3-1-2-1-3.5"/><path d="M8 13h8l1 4H7l1-4zM6 21h12"/></svg></span>
+          <h3>Chess</h3><p>Find the checkmate. Real puzzles, real thinking.</p>
+        </article>
+        <article class="glass game reveal">
+          <span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18"/><rect x="12" y="12" width="6" height="6" rx="1" fill="url(#ig)" stroke="none"/></svg></span>
+          <h3>Sliding Blocks</h3><p>Clear the path and slide the block free.</p>
+        </article>
+        <article class="glass game reveal">
+          <span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v10h6M17 7v10H9M7 17h4"/><circle cx="7" cy="7" r="1.4" fill="url(#ig)" stroke="none"/></svg></span>
+          <h3>Tilt Maze</h3><p>Guide the ball through a maze by tilting your phone.</p>
+        </article>
+        <article class="glass game feature reveal">
+          <span class="tag">Sing to wake up</span>
+          <span class="ico"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M8 21h8"/></svg></span>
+          <h3>Karaoke</h3><p>Sing the anthem out loud — your mic checks every word. The boldest way to wake up ever made.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- HEAVY SLEEPERS -->
+  <section class="block" id="heavy">
+    <div class="container">
+      <div class="sec-head reveal">
+        <h2>Built for <span class="grad-text">heavy sleepers</span></h2>
+        <p>Snoozing your way back to bed isn't an option. Puzzle Wake makes sure of it.</p>
+      </div>
+      <div class="three">
+        <div class="glass pill reveal">
+          <div class="n">01</div>
+          <h3>Kill-proof alarm</h3>
+          <p>Closing the app won't save you. The alarm keeps coming back until the mission is done.</p>
+        </div>
+        <div class="glass pill reveal">
+          <div class="n">02</div>
+          <h3>Full-screen wake</h3>
+          <p>The alarm takes over your whole screen and rings loud — even when your phone is locked.</p>
+        </div>
+        <div class="glass pill reveal">
+          <div class="n">03</div>
+          <h3>Adjustable difficulty</h3>
+          <p>Set how many wins it takes to dismiss. Repeat schedules, one-time alarms, multiple sounds.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LANGUAGES + PREMIUM -->
+  <section class="block" id="more">
+    <div class="container split">
+      <div class="glass panel reveal">
+        <h3>Speaks your language</h3>
+        <p>Fully localized in 21 languages — karaoke lyrics included.</p>
+        <div class="lang-chips">
+          <span class="chip">English</span><span class="chip">Türkçe</span><span class="chip">Español</span>
+          <span class="chip">Deutsch</span><span class="chip">Français</span><span class="chip">Italiano</span>
+          <span class="chip">Português</span><span class="chip">Русский</span><span class="chip">日本語</span>
+          <span class="chip">한국어</span><span class="chip">中文</span><span class="chip">العربية</span>
+          <span class="chip">हिन्दी</span><span class="chip">ไทย</span><span class="chip">+9 more</span>
+        </div>
+      </div>
+      <div class="glass panel reveal">
+        <span class="premium-badge">✦ Premium</span>
+        <h3>Go ad-free</h3>
+        <p>Puzzle Wake Premium removes ads for a clean, focused wake-up. Monthly and yearly plans available — everything else is free.</p>
+        <a href="#get" class="btn btn-ghost">See the app</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container foot-inner">
+    <div class="foot-brand">
+      <span class="logo" aria-hidden="true">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5a6 6 0 0 0-6 6c0 2.5 1 3.4 1 5h10c0-1.6 1-2.5 1-5a6 6 0 0 0-6-6z"/><path d="M9.5 19h5"/></svg>
+      </span>
+      Puzzle Wake
+    </div>
+    <div class="foot-links">
+      <span>© 2026 Puzzle Wake</span>
+      <a href="privacy/index.html">Privacy Policy</a>
+      <a href="mailto:[MAIL]">[MAIL]</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  (function(){
+    var els = document.querySelectorAll('.reveal');
+    if(!('IntersectionObserver' in window)){
+      els.forEach(function(e){e.classList.add('is-visible')});
+      return;
+    }
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){en.target.classList.add('is-visible');io.unobserve(en.target);}
+      });
+    },{threshold:.12,rootMargin:'0px 0px -8% 0px'});
+    els.forEach(function(e,i){
+      // subtle stagger for grids
+      e.style.transitionDelay = (Math.min(i%3,2)*70)+'ms';
+      io.observe(e);
+    });
+  })();
+</script>
+</body>
+</html>
